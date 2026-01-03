@@ -1,0 +1,117 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+const int ALLOWED_DAYS = 7;    // allowed days to borrow
+const double FINE_PER_DAY = 2; // fine per day
+
+// days per month //
+int monthDays[13] = {0,31,28,31,30,31,30,31,31,30,31,30,31};
+
+// simple date check //
+bool isValidDate(int d, int m, int y){
+    if(y < 1 || m < 1 || m > 12) return false;
+    int md = monthDays[m];
+    return d >= 1 && d <= md;
+}
+
+// convert date to total days approx
+long long convertToDays(int d, int m, int y){
+    long long total = (y - 1) * 365;
+    for(int i = 1; i < m; i++){
+        total += monthDays[i];
+    }
+    total += d;
+    return total;
+}
+
+// calc fine
+double calculateFine(int overdue){
+    if(overdue > 0) return overdue * FINE_PER_DAY;
+    return 0;
+}
+
+int main(){
+    string customer;
+    int n;
+
+    cout << "===== Library Borrowing System =====\n";
+
+    // get customer name
+    cout << "Enter customer name: ";
+    getline(cin, customer);
+
+    // number of books
+    cout << "How many books to borrow? ";
+    cin >> n;
+    cin.ignore();
+
+    // arrays for books
+    string books[50];
+    int bDay[50], bMonth[50], bYear[50];
+    int rDay[50], rMonth[50], rYear[50];
+
+    // input books
+    for(int i = 0; i < n; i++){
+        cout << "\n--- Book #" << i+1 << " ---\n";
+
+        cout << "Book name: ";
+        getline(cin, books[i]);
+
+        cout << "Borrow Day Month Year: ";
+        cin >> bDay[i] >> bMonth[i] >> bYear[i];
+
+        // check borrow date
+        if(!isValidDate(bDay[i], bMonth[i], bYear[i])){
+            cout << "Invalid borrow date! Try again.\n";
+            i--; 
+            cin.ignore();
+            continue;
+        }
+
+        cout << "Return Day Month Year: ";
+        cin >> rDay[i] >> rMonth[i] >> rYear[i];
+
+        // check return date
+        if(!isValidDate(rDay[i], rMonth[i], rYear[i])){
+            cout << "Invalid return date! Try again.\n";
+            i--;
+            cin.ignore();
+            continue;
+        }
+
+        cin.ignore();
+    }
+
+    // output summary
+    cout << "\n===== Borrowing Summary =====\n";
+    cout << "Customer: " << customer << "\n";
+
+    for(int i = 0; i < n; i++){
+        long long bTotal = convertToDays(bDay[i], bMonth[i], bYear[i]);
+        long long rTotal = convertToDays(rDay[i], rMonth[i], rYear[i]);
+
+        long long dur = rTotal - bTotal;    // duration
+        long long overdue = dur - ALLOWED_DAYS;
+
+        cout << "\nBook: " << books[i] << "\n";
+        cout << "Borrow Date: " 
+             << bDay[i] << "/" << bMonth[i] << "/" << bYear[i] << "\n";
+
+        cout << "Return Date: " 
+             << rDay[i] << "/" << rMonth[i] << "/" << rYear[i] << "\n";
+
+        cout << "Total Days: " << dur << "\n";
+
+        if(overdue > 0){
+            cout << "Status: OVERDUE by " << overdue
+                 << " days, Fine: RM " << calculateFine(overdue) << "\n";
+        }else{
+            cout << "Status: Returned On Time, Fine: RM 0.00\n";
+        }
+    }
+
+    cout << "==============================\n";
+
+    return 0;
+}
